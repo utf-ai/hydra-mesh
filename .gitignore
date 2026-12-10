@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.env
+.env.*
+app.zip
+.DS_Store
+tools/show/out/
+tools/show/chrome-profile*/

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
+# Brand kit files stay byte for byte as delivered.
+public/brand/** -text

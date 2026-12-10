@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <title>Hydra</title>
+  <link rel="icon" href="/static/brand/utf-icoon-wit-op-blauw.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/brand/utf-icoon-wit-op-blauw.png">
+  <link rel="preload" href="/static/brand/LibreFranklin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/phone.css">
+  <script src="/socket.io/socket.io.min.js" defer></script>
+  <script type="module" src="/static/js/phone.js"></script>
+</head>
+<body class="phone">
+  <svg width="0" height="0" class="defs" aria-hidden="true">
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 1.8 20.5 5v6.2c0 5.4-3.6 9.4-8.5 11.2-4.9-1.8-8.5-5.8-8.5-11.2V5Z" fill="currentColor"/>
+      <path d="m8.4 12 2.5 2.5 4.8-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <div id="alert" class="alert" role="alert" hidden>
+    <svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="13" cy="13" r="2.6" fill="currentColor"/><path d="M13 1.5v5M13 19.5v5M1.5 13h5M19.5 13h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div><b>Missile attack</b><span id="alert-text">The central data centre is down</span></div>
+  </div>
+
+  <header class="bar">
+    <div class="brand"><img src="/static/brand/utf-logo-donker.svg" alt="UTF" height="22"><span class="product">Hydra</span></div>
+    <div class="bar-right">
+      <div id="pill" class="pill" data-state="wait" hidden><span class="pill-dot"></span><span id="pill-text">Connecting</span></div>
+      <button type="button" id="admin-open" class="admin-open">Admin</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="pick" class="pick" hidden>
+      <h1>Pick your municipality</h1>
+      <ul id="org-list" class="org-list"></ul>
+      <p id="all-taken" class="all-taken" hidden>Every municipality is taken.</p>
+      <p id="pick-note" class="pick-note" aria-live="polite"></p>
+    </section>
+
+    <!-- Onboarding: you just bought GPUs. Do it yourself, or connect to Hydra? (A short play.) -->
+    <section id="onboard" class="onboard" data-step="choose" hidden>
+      <div class="ob-head">
+        <div id="ob-k" class="ob-k"></div>
+        <h1 id="ob-title" class="ob-title"></h1>
+      </div>
+      <div class="ob-art"><svg id="ob-tower" class="tower ob-tower" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div>
+
+      <div class="ob-step" data-for="choose">
+        <p class="ob-lead">Congratulations. Now you have a problem: on their own, GPUs do nothing. What now?</p>
+        <button type="button" id="ob-diy" class="ob-choice diy">
+          <span class="ob-choice-t">Do it yourself</span>
+          <span class="ob-pains">
+            <span>Pick an AI model and install it</span>
+            <span>Make it fast</span>
+            <span>Serve many people at once</span>
+            <span>Keep it secure and running, day and night</span>
+            <span>Hire AI engineers (good luck)</span>
+          </span>
+          <span id="ob-verdict" class="ob-verdict" aria-live="polite"></span>
+        </button>
+        <button type="button" id="ob-hydra" class="ob-choice hydra">
+          <span class="ob-choice-t">Join Hydra</span>
+          <span class="ob-choice-s">Ready in seconds. Need more? The mesh lends you GPUs.</span>
+          <svg class="ob-go" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="ob-step" data-for="install" hidden>
+        <p id="ob-pick" class="ob-lead"></p>
+        <ul id="ob-install" class="ob-list bars"></ul>
+      </div>
+
+      <div class="ob-step" data-for="endpoint" hidden>
+        <p class="ob-lead">Here is your endpoint.</p>
+        <div class="ob-code">
+          <div class="ob-code-top"><span>Endpoint</span><button type="button" id="ob-copy-url" class="ob-copy">Copy</button></div>
+          <code id="ob-url"></code>
+        </div>
+        <div class="ob-keys-head">
+          <div class="ob-keys-t">API keys</div>
+          <div class="ob-keys-s">Create as many as you want and share them with your software vendors.</div>
+        </div>
+        <ul id="ob-keys" class="ob-keys"></ul>
+        <button type="button" id="ob-new-key" class="ob-new-key">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          Create API key
+        </button>
+        <button type="button" id="ob-done" class="ob-primary">Continue to the game</button>
+        <p class="ob-foot">Look up: your town just joined the big screen.</p>
+      </div>
+
+      <button type="button" id="ob-skip" class="ob-skip" hidden>The game has started. Skip to it</button>
+    </section>
+
+    <section id="play" class="play" data-level="idle" data-conf="0" data-down="0" hidden>
+      <div class="who">
+        <h1 id="org-name"></h1>
+        <div class="who-meta">
+          <span id="org-gpus"></span>
+          <span id="org-model" class="org-model" hidden></span>
+          <span id="org-conf" class="conf-tag" hidden><svg width="16" height="16"><use href="#i-shield"/></svg>Confidential node</span>
+        </div>
+      </div>
+
+      <p id="down-banner" class="down-banner" hidden></p>
+
+      <div id="wait-start" class="wait-start" hidden>
+        <div class="ws-title">Waiting for the start</div>
+        <div id="ws-chips" class="ws-chips"></div>
+        <div class="ws-count"><span id="ws-joined">0</span> of <span id="ws-total">10</span> municipalities are in</div>
+      </div>
+
+      <div id="controls" class="controls">
+      <div class="status">
+        <!-- Your GPUs, one block each, as on the big screen: they light up as they work. -->
+        <div class="gauge" aria-hidden="true">
+          <svg id="tower" class="tower" preserveAspectRatio="xMidYMax meet"></svg>
+          <div class="gauge-c">
+            <span id="busy" class="busy">0</span><span class="of"> of <span id="cap">0</span></span>
+          </div>
+        </div>
+        <dl class="nums">
+          <div><dt>Processing now</dt><dd id="n-proc">0</dd></div>
+          <div id="hub-row" hidden><dt>Data centre</dt><dd id="n-hub">0</dd></div>
+          <div><dt>On the mesh</dt><dd id="n-mesh">0</dd></div>
+          <div id="ref-row" class="ref"><dt>Refused</dt><dd id="n-ref">0</dd></div>
+        </dl>
+      </div>
+      <div class="load">
+        <span class="load-dot"></span><span id="load-text">Idle</span>
+        <span id="guests" class="guests"></span>
+      </div>
+
+      <div class="seg" role="radiogroup" aria-label="What you send">
+        <button type="button" role="radio" aria-checked="true" data-conf="0">Not confidential</button>
+        <button type="button" role="radio" aria-checked="false" data-conf="1"><svg width="16" height="16" aria-hidden="true"><use href="#i-shield"/></svg>Confidential</button>
+      </div>
+      <p id="hint" class="hint">Any GPU on the mesh may run it.</p>
+
+      <div class="send-row">
+        <button type="button" id="tap" class="tap" aria-describedby="tap-left">
+          <span class="tap-main"><span class="tap-label">Send</span><span id="tap-size" class="tap-size">+4</span></span>
+          <span id="tap-pips" class="pips" aria-hidden="true"></span>
+          <span id="tap-left" class="sr-only"></span>
+        </button>
+        <button type="button" id="burst" class="burst" disabled>
+          <span id="burst-fill" class="burst-fill" aria-hidden="true"></span>
+          <span class="burst-main">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.5 5 13.6h5.6L9.8 21.5 19 9.9h-5.9Z" fill="currentColor"/></svg>
+            <span class="burst-label">Burst</span><span id="burst-size" class="burst-size">+30</span>
+          </span>
+          <span id="burst-wait" class="burst-wait"></span>
+        </button>
+      </div>
+      <p id="note" class="note" aria-live="polite"></p>
+      </div>
+
+      <button type="button" id="leave" class="leave">Switch municipality</button>
+    </section>
+  </main>
+
+  <dialog id="admin-dialog" class="admin-dialog" aria-labelledby="admin-title">
+    <form id="admin-form">
+      <h2 id="admin-title">Admin</h2>
+      <label for="admin-pass">Password</label>
+      <input id="admin-pass" name="password" type="password" autocomplete="current-password" required>
+      <p id="admin-wrong" class="admin-wrong" hidden>That password is not right.</p>
+      <div class="admin-actions">
+        <button type="button" id="admin-cancel" class="ghost">Cancel</button>
+        <button type="submit" id="admin-go" class="primary">Open admin view</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

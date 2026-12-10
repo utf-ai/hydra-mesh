@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Hydra · Live mesh</title>
+  <link rel="icon" href="/static/brand/utf-icoon-wit-op-blauw.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/brand/LibreFranklin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/static/vendor/three/three.core.js">
+  <link rel="modulepreload" href="/static/vendor/three/three.module.js">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/scene.css">
+  <script src="/socket.io/socket.io.min.js" defer></script>
+  <script type="module" src="/static/js/scene/board.js"></script>
+</head>
+<body class="scene-page lobby">
+  <canvas id="scene" class="scene" aria-label="Scale model of the Netherlands: every tower is an organisation, every block one GPU"></canvas>
+
+  <!-- Names over the towers and numbers that rise from them, placed by the 3D view. -->
+  <div id="tags" class="tags" aria-live="off"></div>
+
+  <div class="corner tl">
+    <div class="brand"><img src="/static/brand/utf-logo-donker.svg" alt="UTF" height="40"><span class="product">Hydra</span></div>
+  </div>
+
+  <div class="corner tr">
+    <div class="controls">
+      <button id="attack" class="attack" type="button" title="One per game. Back to the lobby rebuilds the data centre.">
+        <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="13" cy="13" r="2.6" fill="currentColor"/><path d="M13 1.5v5M13 19.5v5M1.5 13h5M19.5 13h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span id="attack-text">Missile attack</span>
+      </button>
+      <button id="mesh" class="mesh-toggle" type="button" aria-pressed="true" title="Switch the mesh on or off (M)">
+        <span class="mesh-text">Mesh <b id="mesh-state">on</b></span>
+        <span class="switch"><span class="knob"></span></span>
+      </button>
+      <button id="more" class="more" type="button" aria-label="Presenter menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+    <div id="menu" class="menu" hidden>
+      <button type="button" data-act="board">Leaderboard (L)</button>
+      <button type="button" data-act="resetAll">Back to the lobby (reset)</button>
+      <form method="post" action="/admin/logout"><button type="submit">Log out</button></form>
+    </div>
+  </div>
+
+  <div class="corner ml">
+    <!-- Lobby: how to join, who joined, and the presenter's Start. -->
+    <section class="join" aria-label="Join">
+      <div class="join-k">Join on your phone</div>
+      <div id="join-host" class="join-url"></div>
+      <div class="join-sub">Pick your municipality, then wait for the start.</div>
+      <div class="join-count"><b id="lobby-joined">0</b> of <span id="lobby-total">10</span> joined</div>
+      <button id="start" class="start" type="button">
+        <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 3.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.4 0-1.8L7.6 2.9C6.9 2.5 6 3 6 3.8Z" fill="currentColor"/></svg>
+        Start
+      </button>
+    </section>
+
+    <!-- The game: four numbers for the whole country. -->
+    <section class="totals" aria-label="Totals">
+      <div class="metric"><div class="k">Running now</div><div class="v" id="t-running">0</div></div>
+      <div class="metric hub-metric"><div class="k">In the data centre</div><div class="v" id="t-hub">0</div><div class="gone">Destroyed</div></div>
+      <div class="metric mesh-metric"><div class="k">On the mesh</div><div class="v" id="t-mesh">0</div></div>
+      <div class="metric" id="t-ref-box"><div class="k">Refused</div><div class="v" id="t-refused">0</div></div>
+    </section>
+  </div>
+
+  <!-- Lobby only: scan to join, in the empty space beside the map. -->
+  <div class="corner qr">
+    <figure class="scan">
+      <img src="/static/img/join-qr.svg" width="340" height="340" alt="QR code that opens hydra-mesh.azurewebsites.net">
+      <figcaption>Scan to join</figcaption>
+    </figure>
+  </div>
+
+  <div class="corner bl">
+    <footer class="legend" aria-label="Legend">
+      <div class="lg-row"><span class="cube low"></span><span class="cube medium"></span><span class="cube high"></span>Own requests: low, medium, high load</div>
+      <div class="lg-row"><span class="cube open"></span>Requests from other organisations</div>
+      <div class="lg-row"><span class="cube idle"></span>One block is one GPU: it runs 5 requests at a time</div>
+      <div class="lg-row">
+        <svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8 20.5 5v6.2c0 5.4-3.6 9.4-8.5 11.2-4.9-1.8-8.5-5.8-8.5-11.2V5Z" fill="#1e3a8a"/><path d="m8.4 12 2.5 2.5 4.8-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Confidential node
+        <span class="lg-diamond"></span>Confidential request
+      </div>
+    </footer>
+  </div>
+
+  <div class="corner rc">
+    <div id="caption" class="caption" role="status" aria-live="polite">
+      <div id="cap-t" class="cap-t"></div>
+      <div id="cap-s" class="cap-s"></div>
+    </div>
+  </div>
+
+  <div class="corner mr">
+    <section id="board" class="board" aria-label="Leaderboard">
+      <div class="board-head">
+        <div class="board-t">Who shares the most</div>
+        <button id="board-x" class="board-x" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="lb-head"><span></span><span></span><span class="lb-axis"><span>Used</span><span>Shared</span></span><span class="num">Balance</span></div>
+      <div id="lb-rows" class="lb-rows"></div>
+    </section>
+  </div>
+
+  <div id="pop" class="pop" role="dialog" aria-labelledby="pop-name" hidden>
+    <div class="pop-head">
+      <span id="pop-name" class="pop-name"></span><span id="pop-gpus" class="pop-gpus"></span>
+      <button id="pop-x" class="pop-x" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="pop-label">Send as <span id="pop-as"></span></div>
+    <div id="pop-sizes" class="pop-sizes">
+      <button type="button" data-kind="tap">Send <span id="pop-tap">+4</span></button>
+      <button type="button" data-kind="burst" class="hot">Burst <span id="pop-burst">+30</span></button>
+    </div>
+    <label class="pop-conf"><input id="pop-conf" type="checkbox"> Confidential</label>
+    <div class="pop-actions">
+      <button id="pop-down" type="button" class="danger">Take offline</button>
+      <button id="pop-release" type="button">Back on the list</button>
+    </div>
+  </div>
+
+  <div id="conn" class="conn" hidden>Reconnecting…</div>
+</body>
+</html>

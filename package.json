@@ -1,0 +1,33 @@
+{
+  "name": "hydra-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live demo of Hydra, a shared GPU mesh for Dutch government organisations: phones send requests, the big screen shows the mesh.",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "license": "EUPL-1.2",
+  "dependencies": {
+    "express": "^5.3.0",
+    "helmet": "^8.3.1",
+    "socket.io": "^4.8.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/utf-ai/hydra-mesh.git"
+  }
+}

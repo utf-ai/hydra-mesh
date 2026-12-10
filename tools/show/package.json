@@ -1,0 +1,10 @@
+{
+  "name": "hydra-show-checks",
+  "private": true,
+  "type": "module",
+  "description": "Headless walk-throughs of the Hydra demo: the big screen, the phones and the onboarding.",
+  "dependencies": {
+    "puppeteer-core": "^24.43.1",
+    "socket.io-client": "^4.8.4"
+  }
+}

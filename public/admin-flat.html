@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Hydra · Live mesh (flat)</title>
+  <link rel="icon" href="/static/brand/utf-icoon-wit-op-blauw.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/brand/LibreFranklin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/board.css">
+  <script src="/socket.io/socket.io.min.js" defer></script>
+  <script type="module" src="/static/js/board.js"></script>
+</head>
+<body class="board-page">
+  <div id="stage" class="stage lobby">
+    <div class="brand top-brand"><img src="/static/brand/utf-logo-donker.svg" alt="UTF" height="40"><span class="product">Hydra</span></div>
+
+    <div id="world" class="world">
+    <!-- Map, the lines to the data centre, the mesh wires and the busy routes. -->
+    <svg id="board" class="board" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Map of the mesh">
+      <defs>
+        <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1e3a8a" flood-opacity="0.2"/>
+        </filter>
+        <!-- A Dutch town hall: clock tower over a wide front. -->
+        <symbol id="i-townhall" viewBox="0 0 40 40">
+          <path d="M15.6 8.2 20 2.2l4.4 6Z" fill="currentColor"/>
+          <rect x="16.2" y="8" width="7.6" height="10.5" fill="currentColor"/>
+          <circle cx="20" cy="12.6" r="2.1" fill="#fff"/>
+          <rect x="3" y="17.2" width="34" height="2.6" rx=".8" fill="currentColor"/>
+          <rect x="4.6" y="19.4" width="30.8" height="15.2" fill="currentColor"/>
+          <rect x="7.4" y="22.4" width="3" height="4.2" rx=".6" fill="#fff"/>
+          <rect x="12.6" y="22.4" width="3" height="4.2" rx=".6" fill="#fff"/>
+          <rect x="24.4" y="22.4" width="3" height="4.2" rx=".6" fill="#fff"/>
+          <rect x="29.6" y="22.4" width="3" height="4.2" rx=".6" fill="#fff"/>
+          <rect x="7.4" y="28.6" width="3" height="4.2" rx=".6" fill="#fff"/>
+          <rect x="29.6" y="28.6" width="3" height="4.2" rx=".6" fill="#fff"/>
+          <path d="M17.2 34.6v-6.2a2.8 2.8 0 0 1 5.6 0v6.2Z" fill="#fff"/>
+          <rect x="2" y="34.6" width="36" height="3" rx=".9" fill="currentColor"/>
+        </symbol>
+        <!-- The central data centre: a stack of servers. -->
+        <symbol id="i-datacentre" viewBox="0 0 40 40">
+          <rect x="6" y="3.5" width="28" height="9.5" rx="2.2" fill="currentColor"/>
+          <rect x="6" y="15.2" width="28" height="9.5" rx="2.2" fill="currentColor"/>
+          <rect x="6" y="26.9" width="28" height="9.5" rx="2.2" fill="currentColor"/>
+          <circle cx="11" cy="8.25" r="1.6" fill="#fff"/>
+          <circle cx="11" cy="19.95" r="1.6" fill="#fff"/>
+          <circle cx="11" cy="31.65" r="1.6" fill="#fff"/>
+          <rect x="16" y="7.25" width="13" height="2" rx="1" fill="#fff" opacity=".75"/>
+          <rect x="16" y="18.95" width="13" height="2" rx="1" fill="#fff" opacity=".75"/>
+          <rect x="16" y="30.65" width="13" height="2" rx="1" fill="#fff" opacity=".75"/>
+        </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24">
+          <path d="M12 1.8 20.5 5v6.2c0 5.4-3.6 9.4-8.5 11.2-4.9-1.8-8.5-5.8-8.5-11.2V5Z" fill="#1e3a8a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"/>
+          <path d="m8.4 12 2.5 2.5 4.8-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </symbol>
+        <symbol id="i-down" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10.5" fill="#e5383b" stroke="#fff" stroke-width="1.6"/>
+          <path d="m8.2 8.2 7.6 7.6m0-7.6-7.6 7.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+        </symbol>
+      </defs>
+    </svg>
+    <!-- Requests in flight. -->
+    <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+    <!-- Town halls, above the requests so they travel behind them. -->
+    <svg id="towns" class="board towns" viewBox="0 0 1920 1080" width="1920" height="1080" aria-label="Town halls"></svg>
+    <div id="floats" class="floats" aria-hidden="true"></div>
+    </div>
+
+    <div class="join-card">
+      <div class="jc-k">Join on your phone</div>
+      <div id="join-host" class="jc-url"></div>
+      <div class="jc-sub">Pick your municipality and wait for the start.</div>
+    </div>
+
+    <div class="lobby-box">
+      <div class="lobby-count"><b id="lobby-joined">0</b> of <span id="lobby-total">10</span> joined</div>
+      <button id="start" class="start" type="button">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 3.8v14.4c0 .8.9 1.3 1.6.9l11.3-7.2c.6-.4.6-1.4 0-1.8L7.6 2.9C6.9 2.5 6 3 6 3.8Z" fill="currentColor"/></svg>
+        Start
+      </button>
+    </div>
+
+    <div class="top-controls">
+      <button id="attack" class="attack" type="button" title="One per game. Back to the lobby rebuilds the data centre.">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="13" cy="13" r="2.6" fill="currentColor"/><path d="M13 1.5v5M13 19.5v5M1.5 13h5M19.5 13h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span id="attack-text">Missile attack</span>
+      </button>
+      <button id="mesh" class="mesh-toggle" type="button" aria-pressed="true" title="Switch the mesh on or off (M)">
+        <span class="mesh-text">Mesh <b id="mesh-state">on</b></span>
+        <span class="switch"><span class="knob"></span></span>
+      </button>
+    </div>
+
+    <section class="panel" aria-label="Organisations">
+      <div class="totals">
+        <div class="metric"><div class="k">Running now</div><div class="v" id="t-running">0</div></div>
+        <div class="metric"><div class="k">On the mesh</div><div class="v" id="t-mesh">0</div></div>
+        <div class="metric" id="t-ref-box"><div class="k">Refused</div><div class="v" id="t-refused">0</div></div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Panel">
+        <button type="button" role="tab" aria-selected="true" data-view="gpus">GPUs</button>
+        <button type="button" role="tab" aria-selected="false" data-view="board" title="Leaderboard (L)">Leaderboard</button>
+      </div>
+
+      <div id="view-gpus" class="view">
+        <div class="thead"><span>Organisation</span><span>GPUs</span><span class="num">Shared</span><span class="num">Used</span></div>
+        <div id="rows" class="rows"></div>
+        <div class="key"><span class="sw own"></span>Own requests<span class="sw guest"></span>Other organisations’ requests</div>
+      </div>
+
+      <div id="view-board" class="view" hidden>
+        <div class="lb-head"><span></span><span>Organisation</span><span class="lb-axis"><span>Used</span><span>Shared</span></span><span class="num">Balance</span></div>
+        <div id="lb-rows" class="lb-rows"></div>
+      </div>
+    </section>
+
+    <footer class="legend">
+      <div class="lg-row">
+        <span class="lg-ring low"></span>Low
+        <span class="lg-ring medium"></span>Medium
+        <span class="lg-ring high"></span>High load
+      </div>
+      <div class="lg-row">
+        <svg width="22" height="22" aria-hidden="true"><use href="#i-shield"/></svg>Confidential node
+        <span class="lg-dot"></span>Request
+        <span class="lg-diamond"></span>Confidential request
+      </div>
+    </footer>
+
+    <div id="pop" class="pop" role="dialog" aria-labelledby="pop-name" hidden>
+      <div class="pop-head">
+        <span id="pop-name" class="pop-name"></span><span id="pop-gpus" class="pop-gpus"></span>
+        <button id="pop-x" class="pop-x" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="pop-label">Send as <span id="pop-as"></span></div>
+      <div id="pop-sizes" class="pop-sizes">
+        <button type="button" data-kind="tap">Send <span id="pop-tap">+4</span></button>
+        <button type="button" data-kind="burst" class="hot">Burst <span id="pop-burst">+30</span></button>
+      </div>
+      <label class="pop-conf"><input id="pop-conf" type="checkbox"> Confidential</label>
+      <div class="pop-actions">
+        <button id="pop-down" type="button" class="danger">Take offline</button>
+        <button id="pop-release" type="button">Back on the list</button>
+      </div>
+    </div>
+
+    <button id="more" class="more" type="button" aria-label="Presenter menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div id="menu" class="menu" hidden>
+      <button type="button" data-act="resetAll">Back to the lobby (reset)</button>
+      <button type="button" data-act="releaseAll">Free every municipality</button>
+      <form method="post" action="/admin/logout"><button type="submit">Log out</button></form>
+    </div>
+
+    <div id="conn" class="conn" hidden>Reconnecting…</div>
+  </div>
+</body>
+</html>

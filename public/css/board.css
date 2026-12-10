@@ -29,6 +29,11 @@ body.board-page {
   height: 40px;
 }
 
+.top-brand img.partner {
+  height: 44px;
+  margin: 0 6px 0 28px;
+}
+
 .top-brand .product {
   font-size: 30px;
   padding-left: 16px;

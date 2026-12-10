@@ -179,8 +179,8 @@ tests on every push and pull request; it never deploys.
 The code is open source under the European Union Public Licence 1.2 ([LICENSE](LICENSE)). Not
 covered by it:
 
-- the UTF logo and icon in `public/brand`: trademarks of UTF ai B.V., included as they are so
-  the demo looks like itself, not licensed for other use;
+- the UTF logo and icon and the Pionative logo in `public/brand`: trademarks of UTF ai B.V.
+  and of Pionative, included so the demo looks like itself, not licensed for other use;
 - Libre Franklin in `public/brand`: SIL Open Font License 1.1
   ([LibreFranklin-OFL.txt](public/brand/LibreFranklin-OFL.txt));
 - three.js, installed from npm, and `public/js/scene/rounded-box.js`, copied from it: MIT,

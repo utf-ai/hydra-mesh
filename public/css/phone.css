@@ -27,6 +27,28 @@
   height: 22px;
 }
 
+.bar .brand img.partner {
+  height: 24px;
+  margin-left: 4px;
+}
+
+/* Phones: the two logos and the status need the room; the name Hydra steps aside here (the
+   onboarding and the page title still carry it). */
+@media (max-width: 480px) {
+  .bar .brand .product {
+    display: none;
+  }
+}
+
+@media (max-width: 365px) {
+  .bar .brand img {
+    height: 19px;
+  }
+  .bar .brand img.partner {
+    height: 21px;
+  }
+}
+
 .bar .brand .product {
   font-size: 17px;
   padding-left: 10px;

@@ -9,6 +9,8 @@ shows the mesh as a small game. The numbers are invented; nothing here touches r
 - On a phone: pick a municipality, go through a half-minute onboarding (you just bought GPUs:
   do it yourself, or connect to Hydra?) and wait in the lobby. When the presenter presses
   Start, tap **Send** and, once it lights up, the red **Burst**. Confidential or not.
+- With more people than municipalities, the rest see "All 10 municipalities are taken" and who
+  plays; a municipality that comes free appears on their screen at once.
 - On a laptop the same page shows a small **Admin** button (never on a phone). The right
   password switches that laptop to the admin view: the big screen for the projector.
   The password is the app setting `ADMIN_PASSWORD`; it is not in this repository.

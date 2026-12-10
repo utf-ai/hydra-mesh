@@ -127,7 +127,22 @@ function renderLobby() {
     if (li.nextSibling !== before || li.parentNode !== list) list.insertBefore(li, before);
     before = li;
   }
-  $('#all-taken').hidden = st.lobby.some((o) => !o.taken);
+  // Everything taken: say so, show who plays, and stay ready for a seat that comes free.
+  const full = st.lobby.length > 0 && st.lobby.every((o) => o.taken);
+  $('#all-taken').hidden = !full;
+  $('#pick-title').hidden = full;
+  list.hidden = full;
+  if (full) {
+    $('#full-title').textContent = `All ${st.lobby.length} municipalities are taken`;
+    $('#full-chips').replaceChildren(
+      ...st.lobby.map((o) => {
+        const chip = document.createElement('span');
+        chip.className = 'in';
+        chip.textContent = o.name;
+        return chip;
+      }),
+    );
+  }
 }
 
 function makeItem(o) {

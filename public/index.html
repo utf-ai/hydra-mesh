@@ -37,9 +37,15 @@
 
   <main>
     <section id="pick" class="pick" hidden>
-      <h1>Pick your municipality</h1>
+      <h1 id="pick-title">Pick your municipality</h1>
       <ul id="org-list" class="org-list"></ul>
-      <p id="all-taken" class="all-taken" hidden>Every municipality is taken.</p>
+      <!-- More people than municipalities: the rest watch, and get a seat the moment one comes free. -->
+      <div id="all-taken" class="full-card" hidden>
+        <div id="full-title" class="ws-title">All municipalities are taken</div>
+        <p class="full-sub">Watch the big screen to see how they share their GPUs.</p>
+        <div id="full-chips" class="ws-chips"></div>
+        <p class="full-note">If a municipality comes free, it appears here at once. Keep this page open.</p>
+      </div>
       <p id="pick-note" class="pick-note" aria-live="polite"></p>
     </section>
 

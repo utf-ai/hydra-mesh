@@ -30,6 +30,9 @@ export function createHydraServer({
 } = {}) {
   const auth = makeAuth({ password, secret });
   const mesh = new Mesh({ orgs: [...ORGS, ...HUBS], durationMs });
+  // The game opens as today: own GPUs and the central data centre, no mesh. The presenter
+  // switches the mesh on during the show.
+  mesh.setMesh(false);
 
   // ---- HTTP --------------------------------------------------------------------------------
 
@@ -346,7 +349,7 @@ export function createHydraServer({
       lastView.clear();
       push(true);
     });
-    // Back to the lobby, a fresh start: every municipality free, mesh on, every node up, no
+    // Back to the lobby, a fresh start: every municipality free, mesh off, every node up, no
     // requests, no counts. Every phone forgets its municipality and its onboarding, including
     // phones that are asleep now (they find out when they reconnect).
     socket.on('resetAll', () => {
@@ -354,7 +357,7 @@ export function createHydraServer({
       throttle.reset();
       mesh.reset();
       mesh.restoreAll();
-      mesh.setMesh(true);
+      mesh.setMesh(false);
       for (const orgId of [...mesh.claims.keys()]) release(orgId);
       ready.clear();
       lastView.clear();

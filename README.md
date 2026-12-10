@@ -26,6 +26,8 @@ shows the mesh as a small game. The numbers are invented; nothing here touches r
 - Measured with `tools/compare.mjs`: someone mashing turns their own town red in about 5 s and
   spills about 40% of their work onto the network. Three people mashing never fill the country
   (peak about 34%, nothing refused); all ten going all-out fill it in about 9 s.
+- The game starts as today: every organisation has its own GPUs and the central data centre,
+  and the mesh is off. The presenter switches it on during the show.
 - A request runs on the sender's own GPUs first. What does not fit goes to the central data
   centre (300 GPUs, today's model), with or without the mesh. When that is full or gone and the
   mesh is on, the rest goes to the town hall with the most free room (the nearest on a tie).
@@ -96,29 +98,31 @@ switches to it by itself on a laptop without WebGL.
 | --- | --- |
 | Start (in the lobby) | Starts the game, whether 2 or all 10 municipalities have joined. Until then phones can only pick and wait |
 | Missile attack | Destroys the central data centre, once. Every phone gets an alert. Back to the lobby rebuilds it |
-| Mesh switch (or the M key) | Turns the mesh on or off for everyone, as often as you like |
+| Mesh switch (or the M key) | Turns the mesh on or off for everyone, as often as you like. The game starts with it off |
 | Leaderboard (the L key, or the menu) | Who shared (ran for others) and who used (ran elsewhere), sorted, live |
 | Click a tower or its name | Send or Burst as that municipality, without the phones' limits (for one without a phone, or when the room's wifi fails), take it offline or bring it back, put it back on the list |
-| Menu (the three dots) | Leaderboard; back to the lobby, a fresh start (every phone back to the list, data centre rebuilt, mesh on, all online, counts to zero; a phone that was asleep finds out when it wakes); log out |
+| Menu (the three dots) | Leaderboard; back to the lobby, a fresh start (every phone back to the list, data centre rebuilt, mesh off, all online, counts to zero; a phone that was asleep finds out when it wakes); log out |
 
 ## Run of show (about three minutes)
 
 1. Everyone scans the QR code, picks a municipality and goes through the onboarding (about half
    a minute; let them laugh at the wrong answer). As each phone connects, its tower rises on
-   the big screen. Press Start: the model tilts, every tower stands, the lines to the data
-   centre draw themselves, then the mesh.
+   the big screen. Press Start: the model tilts, every tower stands and the lines to the data
+   centre draw themselves. The mesh is off: this is today.
 2. "Everyone, tap Send as fast as you can." Each tower fills and turns red in about five seconds
-   and what does not fit runs down the grey lines into the central data centre. That is today:
-   one big basket.
-3. "Your red button lights up in a few seconds: hit Burst." Waves roll into the data centre.
-4. Press Missile attack. The data centre is destroyed; its running requests fly to the towns
+   and what does not fit runs down the grey lines into the central data centre: one big basket.
+3. "Your red button lights up in a few seconds: hit Burst." Waves roll into the data centre;
+   once it is full, requests are refused.
+4. Switch the mesh on: the arcs between the towns appear, and what does not fit now runs on the
+   idle GPUs of other towns.
+5. Press Missile attack. The data centre is destroyed; its running requests fly to the towns
    over the mesh and light up their idle blocks in blue (what finds no room waits for a free GPU
    and follows a moment later), and every phone in the room buzzes. The traffic keeps going.
-5. "Eindhoven, switch to Confidential and burst": only the shielded town halls take it; the
+6. "Eindhoven, switch to Confidential and burst": only the shielded town halls take it; the
    others fade.
-6. Switch the mesh off: as soon as a town is full, its taps are refused. "You miss the mesh,
+7. Switch the mesh off: as soon as a town is full, its taps are refused. "You miss the mesh,
    right?" Switch it back on (and off and on as often as you like).
-7. Open the Leaderboard (or press L): who shared, who used. The government can cap the users and
+8. Open the Leaderboard (or press L): who shared, who used. The government can cap the users and
    pay the sharers back.
 
 Before the real run: menu, "Back to the lobby (reset)": everyone who tried it earlier picks again

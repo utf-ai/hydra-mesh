@@ -773,7 +773,7 @@ function setAttackUi(attacked) {
 }
 
 function meshBanner(on) {
-  if (on) banner('Mesh on', 'Town halls share their GPUs again', 'on');
+  if (on) banner('Mesh on', 'Town halls now share their GPUs', 'on');
   else banner('Mesh off', 'Every organisation is on its own GPUs', 'off');
 }
 
@@ -1022,7 +1022,7 @@ for (const b of document.querySelectorAll('#menu [data-act]')) {
     const act = b.dataset.act;
     const ask = {
       resetAll:
-        'Back to the lobby, a fresh start? Every phone goes back to the list and picks again, the data centre is rebuilt, the mesh goes on, every town hall comes back online and all counts go to zero.',
+        'Back to the lobby, a fresh start? Every phone goes back to the list and picks again, the data centre is rebuilt, the mesh goes off, every town hall comes back online and all counts go to zero.',
       releaseAll: 'Free every municipality? All phones go back to the list.',
     }[act];
     if (ask && !window.confirm(ask)) return;

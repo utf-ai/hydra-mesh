@@ -175,6 +175,7 @@ test('phones pick, send and see the mesh; the presenter controls it', async () =
   admin.emit('releaseAll');
   admin.emit('resetAll'); // back to the lobby
   assert.equal(init.snapshot.started, false, 'the game opens in the lobby');
+  assert.equal(init.snapshot.meshOn, false, 'as today: own GPUs and the data centre, no mesh');
 
   const a = await phone('phone-aaaa-1111');
   assert.equal(a.hello.ok, true);
@@ -240,7 +241,10 @@ test('phones pick, send and see the mesh; the presenter controls it', async () =
   assert.deepEqual(burst.result.hub, [{ to: 'datacentre', n: BURST_MIDDELBURG - 50 }], 'the central data centre takes the rest');
   assert.equal((await call(b.s, 'send', { kind: 'burst' })).reason, 'burst-cooling', 'one burst per cooldown');
 
-  // The missile: the data centre goes down once; a second attack does nothing.
+  // The presenter switches the mesh on, then the missile: the data centre goes down once;
+  // a second attack does nothing.
+  admin.emit('mesh', { on: true });
+  await until(() => a.last && a.last.meshOn === true);
   const attackedSeen = once(admin, 'attacked');
   const alertSeen = once(a.s, 'alert');
   admin.emit('attack');

@@ -179,6 +179,11 @@ try {
     throw new Error('quick done');
   }
 
+  // The game starts without the mesh: switch it on, then the missile.
+  await board.click('#mesh');
+  await sleep(1800);
+  await shot(board, '06b-mesh-on');
+
   // Missile.
   await board.click('#attack');
   await sleep(500);

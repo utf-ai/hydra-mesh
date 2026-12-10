@@ -306,7 +306,7 @@ function main() {
   }
 
   function meshCaption(on) {
-    if (on) caption('Mesh on', 'Town halls share their GPUs again.', { tone: 'good', force: true });
+    if (on) caption('Mesh on', 'Town halls now share their GPUs.', { tone: 'good', force: true });
     else caption('Mesh off', 'Every organisation is on its own GPUs again.', { tone: 'alert', force: true });
   }
 
@@ -555,7 +555,7 @@ function main() {
     world.setPhase(true);
     resetStory();
     caption('The town halls are live', 'Every block is one GPU. Send requests from your phone.', { tone: 'good', force: true, hold: 6000 });
-    handshake(2700);
+    if (S.meshOn) handshake(2700); // the game normally starts without the mesh
     socket.emit('start');
   });
   // The address may only break after a dot, never inside a word.
@@ -602,7 +602,7 @@ function main() {
       }
       const ask = {
         resetAll:
-          'Back to the lobby, a fresh start? Every phone goes back to the list and picks again, the data centre is rebuilt, the mesh goes on, every town hall comes back online and all counts go to zero.',
+          'Back to the lobby, a fresh start? Every phone goes back to the list and picks again, the data centre is rebuilt, the mesh goes off, every town hall comes back online and all counts go to zero.',
         releaseAll: 'Free every municipality? All phones go back to the list.',
       }[act];
       if (ask && !window.confirm(ask)) return;

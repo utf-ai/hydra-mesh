@@ -105,15 +105,38 @@
   function build() {
     const O = TK.onboard.ev;
     const P = TK.play.ev;
-    const B = TK.board.ev;
+    const B = TK.board.ev; // the phone session: the mesh goes on, then the missile
+    const U = TK.outage.ev; // today's setup: the mesh stays off, then the missile
+    const FLY = 2.0; // from the missile button to the impact
 
-    // ---- the opening: one still of the country at work (three full towers, the data centre
-    // filling, no numbers floating), the camera drifting slowly in. It is also the thumbnail.
-    const HOOK_END = 9.0;
-    const hookSeg = [0, HOOK_END, 'board', B.sendStart.t + 9.0, B.sendStart.t + 9.0];
+    // ---- acts 1 and 2 on the big screen: today, then the same country with Hydra
+    const u = U.sendStart.t;
+    const um = U.missile.t;
+    const st = B.sendStart.t;
+    const m = B.missile.t;
+    const boardSegs = seq(0, [
+      [4.6, 'outage', u + 0.2, u + 3.0], // a1 every organisation runs its own GPUs
+      [4.6, 'outage', u + 3.0, u + 5.8], // a2 full: the work goes to the data centre
+      [4.5, 'outage', um - 1.4, um + FLY], // a3 the missile
+      [2.5, 'outage', um + FLY, um + FLY + 1.25], // a4 the impact, at half speed
+      [5.5, 'outage', um + FLY + 1.25, um + FLY + 5.1], // a5 its work is lost, new work refused
+      [4.6, 'board', st + 8.88, st + 12.08], // s1 with Hydra: the mesh switches on
+      [4.5, 'board', m - 1.4, m + FLY], // s2 the missile again
+      [2.5, 'board', m + FLY, m + FLY + 1.25], // s3 the impact, at half speed
+      [4.0, 'board', m + FLY + 1.25, m + FLY + 4.05], // s4 the work moves over the mesh
+      [4.8, 'board', m + FLY + 4.05, m + FLY + 7.45], // s5 nothing is lost (fades out at the end)
+    ]);
+    const [a1, a2, a3, a4, a5, s1, s2, s3, s4, s5] = boardSegs.map((g) => g[0]);
+    const ACT2_END = boardSegs.at(-1)[1];
+    const meshAt = compOf(boardSegs, 'board', B.meshOn.t);
 
-    // ---- the phone
-    const PS = HOOK_END - 0.1;
+    // ---- act 3, the hard part: two lines over a still of the empty country (the lobby)
+    const c1 = ACT2_END + 0.1;
+    const c2 = c1 + 4.0;
+    const PS = c2 + 4.3;
+    const stillSeg = [ACT2_END - 0.5, PS + 0.8, 'board', B.start.t - 0.8, B.start.t - 0.8];
+
+    // ---- act 4, what Hydra does: one organisation's phone
     // The list settles just after the tap (two rows leave as others pick): hold that still frame
     // and draw the tap on it, so nothing moves while the caption reads.
     const list = O.pick.t + 0.15;
@@ -129,106 +152,85 @@
       [null, 'onboard', O.endpoint.t + 0.04, O.endpoint.t + 2.84], // 8 the endpoint and keys
       [1.3, 'onboard', O.endpoint.t + 2.84, O.endpoint.t + 2.84], // 9 still
       [null, 'onboard', O.continue.t - 0.15, O.continue.t + 0.1], // 10 continue
-      [3.6, 'play', P.sendStart.t - 0.17, P.sendStart.t - 0.17], // 11 still: the confidential switch
-      [null, 'play', P.sendStart.t - 0.17, P.sendStart.t + 5.68], // 12 sending; leaves in its last 0.7 s
+      [4.7, 'play', P.sendStart.t - 0.17, P.sendStart.t - 0.17], // 11 still: the confidential switch; leaves in its last 0.7 s
     ]);
     const ph = phoneSegs.map((g) => g[0]);
     const PHONE_END = phoneSegs.at(-1)[1];
 
-    // ---- the big screen
-    const BS = PHONE_END - 0.25;
-    const st = B.sendStart.t;
-    const m = B.missile.t;
-    const FLY = 1.95; // from the button to the impact
-    const boardSegs = seq(BS, [
-      [4.2, 'board', st + 0.18, st + 3.18], // b1 the whole country fills
-      [3.8, 'board', st + 3.18, st + 5.98], // b2 one block is one GPU
-      [4.0, 'board', st + 5.98, st + 8.88], // b3 full towers spill into the data centre
-      [4.6, 'board', st + 8.88, st + 12.08], // b4 the mesh switches on
-      [4.5, 'board', m - 1.4, m + FLY], // b5 the missile
-      [2.5, 'board', m + FLY, m + FLY + 1.25], // b6 the impact, at half speed
-      [4.0, 'board', m + FLY + 1.25, m + FLY + 4.05], // b7 the work moves
-      [5.3, 'board', m + FLY + 4.05, m + FLY + 7.75], // b8 nothing is lost (fades out at the end)
-    ]);
-    const [b1, b2, b3, b4, b5, b6, b7, b8] = boardSegs.map((g) => g[0]);
-    const BOARD_END = boardSegs.at(-1)[1];
-    const impactAt = b6;
-    const meshAt = compOf(boardSegs, 'board', B.meshOn.t);
-
     const taps = [{ c: ph[2] - 0.25, x: 390, y: 333 }]; // the pick, on the still list
-    for (const [key, names] of [['onboard', ['diy', 'join', 'continue']], ['play', ['tap', 'burst']]]) {
-      for (const e of TK[key].events) {
-        if (!names.includes(e.name) || e.x == null) continue;
-        const c = compOf(phoneSegs, key, e.t);
-        if (c != null) taps.push({ c, x: e.x, y: e.y });
-      }
+    for (const e of TK.onboard.events) {
+      if (!['diy', 'join', 'continue'].includes(e.name) || e.x == null) continue;
+      const c = compOf(phoneSegs, 'onboard', e.t);
+      if (c != null) taps.push({ c, x: e.x, y: e.y });
     }
-    // Mashing taps come five a second: one ripple every 0.4 s says the same, calmer.
-    taps.sort((p, q) => p.c - q.c);
-    const calm = [];
-    for (const tp of taps) if (!calm.length || tp.c - calm.at(-1).c >= 0.4) calm.push(tp);
 
     // The map with the counters beside it; the buttons at the top right stay out of it.
     const MAP = [755, 540, 0.74];
     const MED = [930, 540, 1.15]; // the full towers and the data centre
     const DC = [1140, 470, 1.05]; // the data centre and the towns around it
+    // The big screen's counters, in its own pixels (generous: the column shifts a little when the
+    // data centre reads Destroyed).
+    const ON_MESH = { x: 46, y: 538, w: 166, h: 120 };
+    const REFUSED = { x: 46, y: 650, w: 108, h: 122 };
     TL = {
-      HOOK_END,
+      ACT2_END,
       PS,
       PHONE_END,
-      BS,
-      BOARD_END,
-      DURATION: BOARD_END - 0.3 + END_CARD,
-      hookSeg,
-      phoneSegs,
+      DURATION: PHONE_END - 0.3 + END_CARD,
       boardSegs,
+      stillSeg,
+      phoneSegs,
       meshAt,
-      impactAt,
-      taps: calm,
-      hookCam: [[0, 930, 530, 0.9], [HOOK_END, 930, 530, 0.99]],
+      impacts: [a4, s3],
+      taps,
+      stillCam: [[stillSeg[0], 905, 540, 0.97], [stillSeg[1], 905, 540, 1.03]],
       boardCam: [
-        [b1, ...MAP],
-        [b2 + 0.4, ...MAP],
-        [b2 + 2.9, ...MED],
-        [b3 + 2.0, ...MED],
-        [b4 - 0.05, ...MAP],
-        [b5 + 0.4, ...MAP],
-        [b5 + 2.9, ...DC],
-        [b7 + 0.2, ...DC],
-        [b7 + 2.8, ...MAP],
-        [BOARD_END, 755, 545, 0.75],
+        [0, ...MAP],
+        [a2 + 0.4, ...MAP],
+        [a2 + 2.9, ...MED],
+        [a3 + 0.4, ...MED],
+        [a3 + 2.9, ...DC],
+        [a5 + 0.2, ...DC],
+        [a5 + 2.8, ...MAP],
+        [s2 + 0.4, ...MAP],
+        [s2 + 2.9, ...DC],
+        [s4 + 0.2, ...DC],
+        [s4 + 2.8, ...MAP],
+        [ACT2_END, 755, 545, 0.75],
       ],
       caps: [
-        [0, 4.4, 'What if government organisations shared their GPUs?'],
-        [4.5, HOOK_END - 0.6, 'About 600 must join. Most see a problem, not an opportunity.'],
+        [0, a2 - 0.1, 'Today, every government organisation runs its own GPUs.'],
+        [a2, a3 - 0.1, 'When they are full, the work goes to one central data centre.'],
+        [a3, a4 + 0.8, 'But what if the data centre goes down?'],
+        [a4 + 0.9, s1 - 0.3, 'Its work is lost. New work has nowhere to go.'],
+        [s1 + 0.2, s2 - 0.1, "Hydra links every organisation's GPUs into one mesh."],
+        [s2, s3 + 0.8, 'Now the data centre goes down again.'],
+        [s3 + 0.9, s5 - 0.1, 'Its work moves to idle GPUs across the country.'],
+        [s5, ACT2_END - 0.9, 'Nothing is lost.'],
+        [c1, c2 - 0.1, 'There are more than 600 government organisations.'],
+        [c2, PS - 0.1, 'Most see joining as a problem, not an opportunity.'],
         [PS + 0.1, ph[2] - 0.1, 'We built a simulation to show them the value.'],
         [ph[2], ph[4] - 0.05, 'You just bought 80 GPUs. Now what?'],
         [ph[4], ph[7] - 0.05, 'Do it all yourself? Wrong choice.'],
         [ph[7], ph[8] - 0.1, 'Plug them into Hydra. It finds the best set-up for your hardware.'],
         [ph[8], ph[11] - 0.1, 'Your AI is live. Your own work runs on your GPUs first.'],
-        [ph[11], ph[12] - 0.1, 'Confidential work runs only on approved nodes.'],
-        [ph[12], PHONE_END - 0.75, 'Then everyone sends AI work at once.'],
-        [b1 + 0.3, b2 - 0.1, 'The big screen shows the whole country.'],
-        [b2, b3 - 0.1, 'Each block is a GPU.'],
-        [b3, b4 - 0.1, 'Full towers spill over to the central data centre.'],
-        [b4, b5 - 0.1, 'Switch on the mesh: every idle GPU can now help.'],
-        [b5, impactAt + 0.8, 'Then the central data centre goes down.'],
-        [impactAt + 0.9, b8 - 0.1, 'Its work moves to idle GPUs across the country.'],
-        [b8, BOARD_END - 0.9, 'Nothing is lost.'],
+        [ph[11], PHONE_END - 0.75, 'Confidential work runs only on approved nodes.'],
       ],
       labels: [
-        [0, HOOK_END - 0.6, 'Hydra'],
+        [0, s1 - 0.3, 'Today'],
+        [s1 + 0.2, ACT2_END - 0.9, 'With Hydra'],
+        [c1, PS - 0.1, 'The hard part'],
         [PS + 0.1, PHONE_END - 0.75, 'On your phone'],
-        [b1 + 0.3, BOARD_END - 0.9, 'On the big screen'],
       ],
-      chip: [b4 + 0.3, b5 - 0.2],
+      chip: [s1 + 0.3, s2 - 0.2],
       // A ring on the phone's confidential switch, in phone pixels (780 wide).
-      phoneMark: { x: 34, y: 850, w: 712, h: 102, from: ph[11] + 0.5, to: ph[12] - 0.1 },
-      legend: [BS + 0.2, BOARD_END - 0.8],
-      // Outlines on the big screen's counters, in its own pixels, one at a time.
+      phoneMark: { x: 34, y: 850, w: 712, h: 102, from: ph[11] + 0.5, to: PHONE_END - 0.8 },
+      legend: [-1, ACT2_END - 0.8],
+      // Outlines on the big screen's counters, one at a time.
       marks: [
-        { x: 46, y: 538, w: 166, h: 120, from: b7 + 2.9, to: b8 + 0.1 }, // On the mesh
-        { x: 46, y: 650, w: 108, h: 122, from: b8 + 0.3, to: BOARD_END - 0.9 }, // Refused
+        { ...REFUSED, from: a5 + 2.9, to: s1 - 0.4 }, // today: the work that was lost
+        { ...ON_MESH, from: s4 + 2.9, to: s5 + 0.1 }, // with Hydra: the work that moved
+        { ...REFUSED, from: s5 + 0.3, to: ACT2_END - 0.9 }, // and none lost
       ],
     };
   }
@@ -413,23 +415,27 @@
     }
   }
 
-  // The big screen at t, with a short dissolve where the story skips ahead: the earlier frame
-  // at full strength, the later one fading in over it.
+  // The big screen at t: [take, source time, strength] layers, with a dissolve where the story
+  // skips ahead (longer where it changes take, from today to with Hydra): the earlier frame at
+  // full strength, the later one fading in over it.
   function boardSources(t) {
     const segs = TL.boardSegs;
-    const D = 0.2;
-    let i = segs.findIndex((g) => t >= g[0] && t < g[1]);
+    let i = segs.findIndex((x) => t >= x[0] && t < x[1]);
     if (i < 0) i = t < segs[0][0] ? 0 : segs.length - 1;
     const g = segs[i];
+    const jump = (p, q) => p[2] !== q[2] || Math.abs(p[4] - q[3]) > 0.05;
+    const half = (p, q) => (p[2] !== q[2] ? 0.45 : 0.2);
     const prev = segs[i - 1];
-    if (prev && Math.abs(prev[4] - g[3]) > 0.05 && t < g[0] + D) {
-      return [[srcIn(prev, t), 1], [srcIn(g, t), clamp((t - (g[0] - D)) / (2 * D))]];
+    if (prev && jump(prev, g) && t < g[0] + half(prev, g)) {
+      const D = half(prev, g);
+      return [[prev[2], srcIn(prev, t), 1], [g[2], srcIn(g, t), clamp((t - (g[0] - D)) / (2 * D))]];
     }
     const next = segs[i + 1];
-    if (next && Math.abs(g[4] - next[3]) > 0.05 && t > g[1] - D) {
-      return [[srcIn(g, t), 1], [srcIn(next, t), clamp((t - (g[1] - D)) / (2 * D))]];
+    if (next && jump(g, next) && t > g[1] - half(g, next)) {
+      const D = half(g, next);
+      return [[g[2], srcIn(g, t), 1], [next[2], srcIn(next, t), clamp((t - (g[1] - D)) / (2 * D))]];
     }
-    return [[srcIn(g, clamp(t, g[0], g[1])), 1]];
+    return [[g[2], srcIn(g, clamp(t, g[0], g[1])), 1]];
   }
 
   // ---- one frame ---------------------------------------------------------------------------------
@@ -443,20 +449,18 @@
     };
 
     // What is on screen at t.
-    const { HOOK_END, PS, PHONE_END, BS, BOARD_END } = TL;
-    const hookOp = 1 - easeInOut(clamp((t - (HOOK_END - 0.6)) / 0.6));
+    const { ACT2_END, PS, PHONE_END } = TL;
+    const boardOp = t >= ACT2_END ? 0 : 1 - clamp((t - (ACT2_END - 0.8)) / 0.8);
+    const g = TL.stillSeg;
+    const stillOp = win(t, g[0], g[0] + 0.7, g[1] - 0.6, g[1]);
     const phoneIn = easeOut(clamp((t - PS) / 0.8));
     const phoneOut = easeIn(clamp((t - (PHONE_END - 0.7)) / 0.7));
     // Opaque at once, then it slides: a see-through phone over the map looks muddled.
     const phoneOp = t < PS || t > PHONE_END ? 0 : Math.min(clamp((t - PS) / 0.22), 1 - phoneOut);
-    const boardOp = win(t, BS, BS + 0.7, BOARD_END - 0.8, BOARD_END);
-    const endOp = easeOut(clamp((t - (BOARD_END - 0.3)) / 0.8));
+    const endOp = easeOut(clamp((t - (PHONE_END - 0.3)) / 0.8));
 
-    let hookImg = null;
-    if (hookOp > 0) {
-      const g = TL.hookSeg;
-      hookImg = need('board', 'board', srcIn(g, clamp(t, g[0], g[1])));
-    }
+    const boardLayers = boardOp > 0 ? boardSources(t).map(([take, s, a]) => [need(take, 'board', s), a]) : [];
+    const stillImg = stillOp > 0 ? need(g[2], 'board', g[3]) : null;
     let phoneImg = null;
     let linkFix = null;
     if (phoneOp > 0) {
@@ -466,7 +470,6 @@
         linkFix = need('onboard', 'phone', TK.onboard.ev.sendStart.t + 1.5);
       }
     }
-    const boardLayers = boardOp > 0 ? boardSources(t).map(([s, a]) => [need('board', 'board', s), a]) : [];
     const imgs = await Promise.all(jobs);
     const got = new Map(jobs.map((p, i) => [p, imgs[i]]));
 
@@ -474,15 +477,8 @@
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, W, H);
 
-    if (hookImg) {
-      const cam = camAt(TL.hookCam, t);
-      const area = { ...HOOK_AREA, y: HOOK_AREA.y + easeIn(clamp((t - (HOOK_END - 0.6)) / 0.6)) * 40 };
-      drawBoard([[got.get(hookImg), 1]], cam, area, hookOp, [LOGOS, BUTTONS], 70, 0);
-    }
     if (boardLayers.length) {
-      const cam = camAt(TL.boardCam, t);
-      const grow = lerp(0.97, 1, easeOut(clamp((t - BS) / 0.9)));
-      const c = [cam[0], cam[1], cam[2] * grow];
+      const c = camAt(TL.boardCam, t);
       // The logos show only while the whole row is in view; closer in, a cut-off logo would show.
       const { s: cs, ox: cox } = boardXform(c, BOARD_AREA);
       const covers = [BUTTONS, { ...LOGOS, a: clamp((16 - (cox + 56 * cs)) / 36) }];
@@ -491,6 +487,9 @@
       ctx.globalAlpha = boardOp;
       drawMarks(t, c);
       ctx.restore();
+    }
+    if (stillImg) {
+      drawBoard([[got.get(stillImg), 1]], camAt(TL.stillCam, t), HOOK_AREA, stillOp, [LOGOS, BUTTONS], 70, 0);
     }
     if (phoneImg) {
       const dy = (1 - phoneIn) * 170 + phoneOut * 220;
@@ -534,19 +533,18 @@
     await document.fonts.ready;
     await Promise.all([...document.images].map((i) => i.decode()));
     const r = (x) => Math.round(x * 100) / 100;
-    // Over the phone or the map a caption is at most two lines: a third runs into them. The
-    // opening still starts lower and leaves room for three.
+    // A caption is at most two lines: a third runs into the phone or the map.
     const tooLong = capEls
-      .filter((el, i) => TL.caps[i][0] >= TL.HOOK_END - 1 && el.offsetHeight > 2 * 62 * 1.1 + 2)
+      .filter((el) => el.offsetHeight > 2 * 62 * 1.1 + 2)
       .map((el) => el.textContent);
     return {
       tooLong,
       duration: r(TL.DURATION),
+      board: [0, r(TL.ACT2_END)],
       phone: [r(TL.PS), r(TL.PHONE_END)],
-      board: [r(TL.BS), r(TL.BOARD_END)],
       beats: TL.boardSegs.map((g) => r(g[0])),
       meshAt: r(TL.meshAt),
-      impactAt: r(TL.impactAt),
+      impacts: TL.impacts.map(r),
       taps: TL.taps.length,
     };
   }

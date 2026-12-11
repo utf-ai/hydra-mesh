@@ -3,10 +3,12 @@
 // the frames to ffmpeg (H.264, BT.709, fast start).
 //
 // usage:
-//   node render.mjs --board raw-d --play raw-d --onboard raw-e --out hydra.mp4
+//   node render.mjs --outage raw-today --board raw --out hydra.mp4
 //   node render.mjs ... --stills 2,10,30 --out stills/       (review single frames)
 //   node render.mjs ... --from 30 --to 40 --out part.mp4    (a part of the video)
-// The takes come from record.mjs; --brand points at public/brand (logo and font).
+// The takes come from record.mjs: --outage is the "outage" scenario (today, mesh off), --board
+// the "phone" scenario; --onboard and --play may take the phone from other phone takes.
+// --brand points at public/brand (logo and font).
 import puppeteer from 'puppeteer-core';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
 import fs from 'node:fs';
@@ -20,9 +22,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 );
-const takes = { board: args.board, play: args.play ?? args.board, onboard: args.onboard ?? args.play ?? args.board };
-if (!takes.board || !args.out) {
-  console.error('usage: node render.mjs --board <take> [--play <take>] [--onboard <take>] --out <file.mp4|dir> [--stills t,t] [--from s] [--to s]');
+const takes = { outage: args.outage, board: args.board, play: args.play ?? args.board, onboard: args.onboard ?? args.play ?? args.board };
+if (!takes.outage || !takes.board || !args.out) {
+  console.error('usage: node render.mjs --outage <take> --board <take> [--play <take>] [--onboard <take>] --out <file.mp4|dir> [--stills t,t] [--from s] [--to s]');
   process.exit(2);
 }
 const BRAND = path.resolve(args.brand ?? path.join(HERE, '..', '..', 'public', 'brand'));

@@ -119,12 +119,12 @@
       [4.6, 'outage', u + 3.0, u + 5.8], // a2 full: the work goes to the data centre
       [4.5, 'outage', um - 1.4, um + FLY], // a3 the missile
       [2.5, 'outage', um + FLY, um + FLY + 1.25], // a4 the impact, at half speed
-      [5.5, 'outage', um + FLY + 1.25, um + FLY + 5.1], // a5 its work is lost, new work refused
+      [5.5, 'outage', um + FLY + 1.25, um + FLY + 5.1], // a5 what the strike costs: the counter of refused work climbs
       // Straight to the same loss with Hydra: the data centre is still gone, the mesh carries
       // its work (no second strike, no data centre coming back).
       [4.4, 'board', m + FLY + 2.5, m + FLY + 4.6], // s1 with Hydra: one mesh
       [4.0, 'board', m + FLY + 4.6, m + FLY + 6.6], // s2 the work runs on idle GPUs
-      [4.4, 'board', m + FLY + 6.6, m + FLY + 8.8], // s3 nothing is lost (fades out at the end)
+      [2.6, 'board', m + FLY + 6.6, m + FLY + 8.8], // s3 the work keeps running (fades out at the end)
     ]);
     const [a1, a2, a3, a4, a5, s1, s2, s3] = boardSegs.map((g) => g[0]);
     const ACT2_END = boardSegs.at(-1)[1];
@@ -196,11 +196,10 @@
       caps: [
         [0, a2 - 0.1, 'Today, every government organisation runs its own GPUs.'],
         [a2, a3 - 0.1, 'When they are full, the work goes to one central data centre.'],
-        [a3, a4 + 0.8, 'But what if the data centre goes down?'],
-        [a4 + 0.9, s1 - 0.3, 'Its work is lost. New work has nowhere to go.'],
+        // The question stays while the strike answers it: the counter shows what it costs.
+        [a3, s1 - 0.3, 'But what if the data centre goes down?'],
         [s1 + 0.2, s2 - 0.1, "With Hydra, every organisation's GPUs form one mesh."],
-        [s2, s3 - 0.1, "The data centre's work runs on idle GPUs across the country."],
-        [s3, ACT2_END - 0.9, 'Nothing is lost.'],
+        [s2, ACT2_END - 0.9, "The data centre's work runs on idle GPUs across the country."],
         [c1, c2 - 0.1, 'There are more than 600 government organisations.'],
         [c2, c3 - 0.1, 'Most see joining as a problem, not an opportunity.'],
         [c3, PS - 0.1, 'So we built a simulation that shows them the value.'],
@@ -244,9 +243,8 @@
       },
       // Outlines on the big screen's counters, one at a time.
       marks: [
-        { ...REFUSED, from: a5 + 2.9, to: s1 - 0.5 }, // today: the work that was lost
-        { ...ON_MESH, from: s2 + 0.2, to: s3 + 0.1 }, // with Hydra: the work that moved
-        { ...REFUSED, from: s3 + 0.3, to: ACT2_END - 0.9 }, // and none lost
+        { ...REFUSED, from: a5 + 2.9, to: s1 - 0.5 }, // today: what the strike cost
+        { ...ON_MESH, from: s2 + 0.2, to: ACT2_END - 0.9 }, // with Hydra: the work that moved
       ],
     };
   }

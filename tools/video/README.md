@@ -1,9 +1,10 @@
 # The video
 
-A 48-second captioned video (1080 x 1350, for a social feed): first one person's phone, then the
-whole country on the big screen. Everything in it is a real recording of the demo; only the
-organisations carry kinds of government body (Ministry, Province, Water board, ...) instead of
-real names.
+A captioned video of about 77 seconds (1080 x 1350, for a social feed): why the network needs
+organisations to join, then one organisation's phone, then the whole country on the big screen.
+Everything in it is a real recording of the demo; only the organisations carry kinds of
+government body (Ministry, Province, Water board, ...) instead of real names. The pace is calm on
+purpose: one thing changes at a time, and busy moments play slower than real time.
 
 ```sh
 cd tools/video && npm install

@@ -81,6 +81,7 @@ try {
   await page.goto(`${BASE}/compose.html`, { waitUntil: 'load' });
   const info = await page.evaluate((c) => window.setup(c), cfg);
   console.log('timeline', JSON.stringify(info));
+  if (info.tooLong?.length) throw new Error(`captions longer than two lines: ${info.tooLong.join(' | ')}`);
   const clip = { x: 0, y: 0, width: W, height: H };
 
   if (args.stills) {

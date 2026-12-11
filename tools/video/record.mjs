@@ -3,9 +3,13 @@
 // <outDir>/phone/*.jpg and <outDir>/session.json.
 //   phone  (default): a phone (the Ministry, 80 GPUs, drawn at twice its size) onboards and sends
 //          beside the big screen, bot phones play the others; the mesh goes on, then the missile.
+//   phone-only: the same phone, without recording the big screen (lighter, so smoother).
 //   outage: today's setup on the big screen only, every organisation a bot; the mesh stays off,
 //          so the missile takes the data centre's work with it.
-// usage: HYDRA_PASSWORD=... node record.mjs <baseUrl> <outDir> [phone|outage]
+//   rescue: the same, with the mesh switched on before the missile.
+// With GENERIC=1 (for a server started with NAMES=generic) the phone's own wording follows the
+// generic names: organisations instead of municipalities, /ministry/ in the endpoint.
+// usage: HYDRA_PASSWORD=... node record.mjs <baseUrl> <outDir> [phone|phone-only|outage|rescue]
 import puppeteer from 'puppeteer-core';
 import { io } from 'socket.io-client';
 import fs from 'node:fs';
@@ -15,10 +19,12 @@ import crypto from 'node:crypto';
 const BASE = process.argv[2] ?? 'http://localhost:3200';
 const OUT = path.resolve(process.argv[3] ?? 'raw');
 const SCENARIO = process.argv[4] ?? 'phone';
-if (!['phone', 'outage'].includes(SCENARIO)) {
-  console.error(`Unknown scenario ${SCENARIO}: phone or outage.`);
+if (!['phone', 'phone-only', 'outage', 'rescue'].includes(SCENARIO)) {
+  console.error(`Unknown scenario ${SCENARIO}: phone, phone-only, outage or rescue.`);
   process.exit(2);
 }
+const GENERIC = process.env.GENERIC === '1';
+const PHONE_ORG = GENERIC ? 'Ministry' : 'Amsterdam'; // the org with 80 GPUs
 const OTHERS = ['rotterdam', 'utrecht', 'eindhoven', 'groningen', 'zwolle', 'maastricht', 'tilburg', 'enschede', 'middelburg'];
 const PASSWORD = process.env.HYDRA_PASSWORD;
 if (!PASSWORD) {
@@ -122,8 +128,8 @@ try {
   let recBoard = null;
   let recPhone = null;
 
-  if (SCENARIO === 'outage') {
-    // ---- today's setup, the big screen only ---------------------------------------------------
+  if (SCENARIO === 'outage' || SCENARIO === 'rescue') {
+    // ---- the big screen only: today's setup, and in `rescue` the mesh before the missile --------
     recBoard = await capture(board, path.join(OUT, 'board'), { maxWidth: 1920, maxHeight: 1080, quality: 92 });
     T0 = Date.now();
     for (const [i, id] of ['amsterdam', ...OTHERS].entries()) {
@@ -137,8 +143,13 @@ try {
     mark('sendStart');
     // As in the phone session: the Ministry sends for 9 s, the Agency and the City keep going.
     mashers = [bots.amsterdam.mash(9000), bots.rotterdam.mash(21500), bots.eindhoven.mash(21500)];
+    if (SCENARIO === 'rescue') {
+      await at(18.9);
+      mark('meshOn');
+      await board.click('#mesh');
+    }
     await at(24.4);
-    mark('missile'); // the mesh is off: what ran in the data centre is lost
+    mark('missile'); // in `outage` the mesh is off: what ran in the data centre is lost
     await board.click('#attack');
     await at(35.4);
     mark('end');
@@ -147,7 +158,7 @@ try {
     // A 390-pixel phone, drawn at twice the size: Chrome's frames come in layout pixels, so the page
     // is zoomed to 200% on a 780-pixel screen and lays out exactly as on the phone.
     const phone = await newPage('phone', { width: 780, height: 1688, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
-    await phone.evaluateOnNewDocument(() => {
+    if (GENERIC) await phone.evaluateOnNewDocument(() => {
       const fix = () => {
         const t = document.querySelector('#pick-title');
         if (t && t.textContent !== 'Pick your organisation') t.textContent = 'Pick your organisation';
@@ -190,7 +201,7 @@ try {
     };
 
     // ---- record ---------------------------------------------------------------------------------
-    recBoard = await capture(board, path.join(OUT, 'board'), { maxWidth: 1920, maxHeight: 1080, quality: 92 });
+    if (SCENARIO === 'phone') recBoard = await capture(board, path.join(OUT, 'board'), { maxWidth: 1920, maxHeight: 1080, quality: 92 });
     recPhone = await capture(phone, path.join(OUT, 'phone'), { maxWidth: 780, maxHeight: 1688, quality: 94 });
     T0 = Date.now();
 
@@ -204,7 +215,7 @@ try {
 
     // The phone's onboarding.
     await at(1.6);
-    await tapOrg('Ministry');
+    await tapOrg(PHONE_ORG);
     await at(4.9);
     await tap('#ob-diy', 'diy');
     await at(7.2);
@@ -248,7 +259,7 @@ try {
   }
   await Promise.all(mashers);
 
-  const boardFrames = await recBoard.stop();
+  const boardFrames = recBoard ? await recBoard.stop() : [];
   const phoneFrames = recPhone ? await recPhone.stop() : [];
   for (const b of Object.values(bots)) b.close();
 

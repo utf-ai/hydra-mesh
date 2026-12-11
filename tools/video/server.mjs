@@ -1,7 +1,7 @@
-// A Hydra server for recording the public video. Same code and rules as the live demo; only the
-// labels differ: the ten organisations carry kinds of government body instead of the names of
-// real municipalities, so a public video names no government body.
-// usage: ADMIN_PASSWORD=... PORT=3200 node tools/video/server.mjs
+// A Hydra server for recording the video: the same code and rules as the live demo. With
+// NAMES=generic the ten organisations carry kinds of government body (Ministry, Province, ...)
+// instead of the names of the municipalities.
+// usage: ADMIN_PASSWORD=... PORT=3200 [NAMES=generic] node tools/video/server.mjs
 import { ORGS } from '../../src/orgs.js';
 import { createHydraServer } from '../../src/app.js';
 
@@ -18,7 +18,7 @@ export const KINDS = {
   middelburg: 'Small town',
 };
 
-for (const o of ORGS) o.name = KINDS[o.id] ?? o.name;
+if (process.env.NAMES === 'generic') for (const o of ORGS) o.name = KINDS[o.id] ?? o.name;
 
 const password = process.env.ADMIN_PASSWORD;
 if (!password) {

@@ -1336,6 +1336,41 @@ main {
   overflow-wrap: anywhere;
 }
 
+/* Under the endpoint: the flag each request carries, and where it may run. */
+.ob-flag {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e1e8f2;
+}
+
+.ob-flag-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ob-flag-row code {
+  flex: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  color: var(--navy);
+}
+
+.ob-flag-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ob-flag-shield {
+  flex: none;
+  color: var(--navy);
+}
+
 .ob-copy {
   flex: none;
   height: 34px;

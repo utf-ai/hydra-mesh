@@ -120,50 +120,49 @@
       [4.5, 'outage', um - 1.4, um + FLY], // a3 the missile
       [2.5, 'outage', um + FLY, um + FLY + 1.25], // a4 the impact, at half speed
       [5.5, 'outage', um + FLY + 1.25, um + FLY + 5.1], // a5 its work is lost, new work refused
-      [4.6, 'board', st + 8.88, st + 12.08], // s1 with Hydra: the mesh switches on
-      [4.5, 'board', m - 1.4, m + FLY], // s2 the missile again
-      [2.5, 'board', m + FLY, m + FLY + 1.25], // s3 the impact, at half speed
-      [4.0, 'board', m + FLY + 1.25, m + FLY + 4.05], // s4 the work moves over the mesh
-      [4.8, 'board', m + FLY + 4.05, m + FLY + 7.45], // s5 nothing is lost (fades out at the end)
+      // Straight to the same loss with Hydra: the data centre is still gone, the mesh carries
+      // its work (no second strike, no data centre coming back).
+      [4.4, 'board', m + FLY + 2.5, m + FLY + 4.6], // s1 with Hydra: one mesh
+      [4.0, 'board', m + FLY + 4.6, m + FLY + 6.6], // s2 the work runs on idle GPUs
+      [4.4, 'board', m + FLY + 6.6, m + FLY + 8.8], // s3 nothing is lost (fades out at the end)
     ]);
-    const [a1, a2, a3, a4, a5, s1, s2, s3, s4, s5] = boardSegs.map((g) => g[0]);
+    const [a1, a2, a3, a4, a5, s1, s2, s3] = boardSegs.map((g) => g[0]);
     const ACT2_END = boardSegs.at(-1)[1];
-    const meshAt = compOf(boardSegs, 'board', B.meshOn.t);
+    const meshAt = s1 + 0.05; // the switch flips while the screen dips between the two takes
 
-    // ---- act 3, the hard part: two lines over a still of the empty country (the lobby)
+    // ---- act 3, the hard part: one tile for every government organisation, then one of them
     const c1 = ACT2_END + 0.1;
-    const c2 = c1 + 4.0;
-    const PS = c2 + 4.3;
-    const stillSeg = [ACT2_END - 0.5, PS + 0.8, 'board', B.start.t - 0.8, B.start.t - 0.8];
+    const c2 = c1 + 4.1;
+    const c3 = c2 + 4.2;
+    const PS = c3 + 4.1;
+    const grid = { from: ACT2_END - 0.3, blue: c3 + 0.4, zoom: [c3 + 0.8, PS + 0.2], out: [PS - 0.5, PS + 0.3] };
 
-    // ---- act 4, what Hydra does: one organisation's phone
-    // The list settles just after the tap (two rows leave as others pick): hold that still frame
-    // and draw the tap on it, so nothing moves while the caption reads.
-    const list = O.pick.t + 0.15;
+    // ---- act 4, what Hydra does: that organisation's phone, from the moment it owns 80 GPUs to
+    // its endpoint (the confidential flag ringed at the end)
+    const bought = O.pick.t + 0.45;
     const phoneSegs = seq(PS, [
-      [0.8, 'onboard', list, list], // 0 slides in
-      [3.0, 'onboard', list, list], // 1 still, while the caption reads
-      [null, 'onboard', O.pick.t + 0.16, O.diy.t - 0.05], // 2 you just bought 80 GPUs
-      [0.6, 'onboard', O.diy.t - 0.05, O.diy.t - 0.05], // 3 both choices, still
-      [null, 'onboard', O.diy.t - 0.05, O.join.t - 0.12], // 4 do it yourself: wrong choice
-      [0.7, 'onboard', O.join.t - 0.12, O.join.t - 0.12], // 5 time to read it
-      [null, 'onboard', O.join.t - 0.12, O.join.t + 0.08], // 6 join Hydra
-      [5.45, 'onboard', O.join.t + 0.08, O.endpoint.t + 0.04], // 7 the set-up, a touch faster
-      [null, 'onboard', O.endpoint.t + 0.04, O.endpoint.t + 2.84], // 8 the endpoint and keys
-      [1.3, 'onboard', O.endpoint.t + 2.84, O.endpoint.t + 2.84], // 9 still
-      [null, 'onboard', O.continue.t - 0.15, O.continue.t + 0.1], // 10 continue
-      [4.7, 'play', P.sendStart.t - 0.17, P.sendStart.t - 0.17], // 11 still: the confidential switch; leaves in its last 0.7 s
+      [0.8, 'onboard', bought, bought], // 0 slides in
+      [null, 'onboard', bought, O.diy.t - 0.05], // 1 you just bought 80 GPUs
+      [0.8, 'onboard', O.diy.t - 0.05, O.diy.t - 0.05], // 2 both choices, still
+      [null, 'onboard', O.diy.t - 0.05, O.join.t - 0.12], // 3 do it yourself: wrong choice
+      [0.7, 'onboard', O.join.t - 0.12, O.join.t - 0.12], // 4 time to read it
+      [null, 'onboard', O.join.t - 0.12, O.join.t + 0.08], // 5 join Hydra
+      [5.45, 'onboard', O.join.t + 0.08, O.endpoint.t + 0.04], // 6 the set-up, a touch faster
+      [null, 'onboard', O.endpoint.t + 0.04, O.endpoint.t + 2.84], // 7 the endpoint and keys
+      [4.9, 'onboard', O.endpoint.t + 2.84, O.endpoint.t + 2.84], // 8 still: the confidential flag; leaves in its last 0.7 s
     ]);
     const ph = phoneSegs.map((g) => g[0]);
     const PHONE_END = phoneSegs.at(-1)[1];
 
-    const taps = [{ c: ph[2] - 0.25, x: 390, y: 333 }]; // the pick, on the still list
+    const taps = [];
     for (const e of TK.onboard.events) {
-      if (!['diy', 'join', 'continue'].includes(e.name) || e.x == null) continue;
+      if (!['diy', 'join'].includes(e.name) || e.x == null) continue;
       const c = compOf(phoneSegs, 'onboard', e.t);
       if (c != null) taps.push({ c, x: e.x, y: e.y });
     }
 
+    // The endpoint card's confidential rows, in phone pixels (measured on the recording).
+    const FLAG_ROWS = { x: 50, y: 732, w: 610, h: 104 };
     // The map with the counters beside it; the buttons at the top right stay out of it.
     const MAP = [755, 540, 0.74];
     const MED = [930, 540, 1.15]; // the full towers and the data centre
@@ -178,12 +177,11 @@
       PHONE_END,
       DURATION: PHONE_END - 0.3 + END_CARD,
       boardSegs,
-      stillSeg,
+      grid,
       phoneSegs,
       meshAt,
-      impacts: [a4, s3],
+      impacts: [a4],
       taps,
-      stillCam: [[stillSeg[0], 905, 540, 0.97], [stillSeg[1], 905, 540, 1.03]],
       boardCam: [
         [0, ...MAP],
         [a2 + 0.4, ...MAP],
@@ -192,10 +190,7 @@
         [a3 + 2.9, ...DC],
         [a5 + 0.2, ...DC],
         [a5 + 2.8, ...MAP],
-        [s2 + 0.4, ...MAP],
-        [s2 + 2.9, ...DC],
-        [s4 + 0.2, ...DC],
-        [s4 + 2.8, ...MAP],
+        [s1, ...MAP],
         [ACT2_END, 755, 545, 0.75],
       ],
       caps: [
@@ -203,34 +198,55 @@
         [a2, a3 - 0.1, 'When they are full, the work goes to one central data centre.'],
         [a3, a4 + 0.8, 'But what if the data centre goes down?'],
         [a4 + 0.9, s1 - 0.3, 'Its work is lost. New work has nowhere to go.'],
-        [s1 + 0.2, s2 - 0.1, "Hydra links every organisation's GPUs into one mesh."],
-        [s2, s3 + 0.8, 'Now the data centre goes down again.'],
-        [s3 + 0.9, s5 - 0.1, 'Its work moves to idle GPUs across the country.'],
-        [s5, ACT2_END - 0.9, 'Nothing is lost.'],
+        [s1 + 0.2, s2 - 0.1, "With Hydra, every organisation's GPUs form one mesh."],
+        [s2, s3 - 0.1, "The data centre's work runs on idle GPUs across the country."],
+        [s3, ACT2_END - 0.9, 'Nothing is lost.'],
         [c1, c2 - 0.1, 'There are more than 600 government organisations.'],
-        [c2, PS - 0.1, 'Most see joining as a problem, not an opportunity.'],
-        [PS + 0.1, ph[2] - 0.1, 'We built a simulation to show them the value.'],
-        [ph[2], ph[4] - 0.05, 'You just bought 80 GPUs. Now what?'],
-        [ph[4], ph[7] - 0.05, 'Do it all yourself? Wrong choice.'],
-        [ph[7], ph[8] - 0.1, 'Plug them into Hydra. It finds the best set-up for your hardware.'],
-        [ph[8], ph[11] - 0.1, 'Your AI is live. Your own work runs on your GPUs first.'],
-        [ph[11], PHONE_END - 0.75, 'Confidential work runs only on approved nodes.'],
+        [c2, c3 - 0.1, 'Most see joining as a problem, not an opportunity.'],
+        [c3, PS - 0.1, 'So we built a simulation that shows them the value.'],
+        [PS + 0.1, ph[3] - 0.05, 'You just bought 80 GPUs. Now what?'],
+        [ph[3], ph[6] - 0.05, 'Do it all yourself? Wrong choice.'],
+        [ph[6], ph[7] - 0.1, 'Plug them into Hydra. It finds the best set-up for your hardware.'],
+        [ph[7], ph[8] + 0.6, 'Your AI is live. Your own work runs on your GPUs first.'],
+        [ph[8] + 0.7, PHONE_END - 0.75, 'Confidential work runs only on approved nodes.'],
       ],
       labels: [
         [0, s1 - 0.3, 'Today'],
         [s1 + 0.2, ACT2_END - 0.9, 'With Hydra'],
         [c1, PS - 0.1, 'The hard part'],
-        [PS + 0.1, PHONE_END - 0.75, 'On your phone'],
+        [PS + 0.1, PHONE_END - 0.75, 'What Hydra does'],
       ],
-      chip: [s1 + 0.3, s2 - 0.2],
-      // A ring on the phone's confidential switch, in phone pixels (780 wide).
-      phoneMark: { x: 34, y: 850, w: 712, h: 102, from: ph[11] + 0.5, to: PHONE_END - 0.8 },
+      chip: [s1 - 0.6, s2 - 0.2],
+      // A ring on the endpoint's confidential flag, in phone pixels (780 wide).
+      phoneMark: { ...FLAG_ROWS, from: ph[8] + 1.0, to: PHONE_END - 0.8 },
       legend: [-1, ACT2_END - 0.8],
+      // Where the soundtrack's moments fall (audio.mjs).
+      cues: {
+        a2,
+        a3,
+        impact1: a4,
+        dip: s1,
+        meshAt,
+        s2,
+        s3,
+        act2End: ACT2_END,
+        c1,
+        c2,
+        c3,
+        gridFrom: grid.from,
+        tileBlue: grid.blue,
+        ps: PS,
+        taps: taps.map((x) => x.c),
+        setup: [ph[6], ph[7]],
+        endpoint: ph[7],
+        flag: ph[8] + 1.0,
+        endCard: PHONE_END - 0.3,
+      },
       // Outlines on the big screen's counters, one at a time.
       marks: [
-        { ...REFUSED, from: a5 + 2.9, to: s1 - 0.4 }, // today: the work that was lost
-        { ...ON_MESH, from: s4 + 2.9, to: s5 + 0.1 }, // with Hydra: the work that moved
-        { ...REFUSED, from: s5 + 0.3, to: ACT2_END - 0.9 }, // and none lost
+        { ...REFUSED, from: a5 + 2.9, to: s1 - 0.5 }, // today: the work that was lost
+        { ...ON_MESH, from: s2 + 0.2, to: s3 + 0.1 }, // with Hydra: the work that moved
+        { ...REFUSED, from: s3 + 0.3, to: ACT2_END - 0.9 }, // and none lost
       ],
     };
   }
@@ -270,7 +286,6 @@
   }
 
   // ---- drawing -----------------------------------------------------------------------------------
-  const HOOK_AREA = { x: 0, y: 290, w: W, h: H - 290 };
   const BOARD_AREA = { x: 0, y: 290, w: W, h: 870 };
   // Big-screen pixels that the video covers with the background: the header's logos (when cut
   // off) and its buttons (the video shows its own mesh switch).
@@ -415,27 +430,92 @@
     }
   }
 
-  // The big screen at t: [take, source time, strength] layers, with a dissolve where the story
-  // skips ahead (longer where it changes take, from today to with Hydra): the earlier frame at
-  // full strength, the later one fading in over it.
+  // The big screen at t: { layers: [take, source time, strength], fade }. Where the story skips
+  // ahead in one take, a short dissolve (the earlier frame at full strength, the later fading in
+  // over it). Where the take changes (today, then with Hydra), the screen dips through the
+  // background instead: the two takes' cameras differ, and a dissolve would show both at once.
   function boardSources(t) {
     const segs = TL.boardSegs;
     let i = segs.findIndex((x) => t >= x[0] && t < x[1]);
     if (i < 0) i = t < segs[0][0] ? 0 : segs.length - 1;
     const g = segs[i];
-    const jump = (p, q) => p[2] !== q[2] || Math.abs(p[4] - q[3]) > 0.05;
-    const half = (p, q) => (p[2] !== q[2] ? 0.45 : 0.2);
+    const at = (x, k) => [x[2], srcIn(x, k), 1];
     const prev = segs[i - 1];
-    if (prev && jump(prev, g) && t < g[0] + half(prev, g)) {
-      const D = half(prev, g);
-      return [[prev[2], srcIn(prev, t), 1], [g[2], srcIn(g, t), clamp((t - (g[0] - D)) / (2 * D))]];
-    }
     const next = segs[i + 1];
-    if (next && jump(g, next) && t > g[1] - half(g, next)) {
-      const D = half(g, next);
-      return [[g[2], srcIn(g, t), 1], [next[2], srcIn(next, t), clamp((t - (g[1] - D)) / (2 * D))]];
+    const DIP = 0.45;
+    const D = 0.2;
+    if (prev && prev[2] !== g[2] && t < g[0] + DIP) return { layers: [at(g, t)], fade: (t - g[0]) / DIP };
+    if (next && next[2] !== g[2] && t > g[1] - DIP) return { layers: [at(g, t)], fade: (g[1] - t) / DIP };
+    if (prev && Math.abs(prev[4] - g[3]) > 0.05 && t < g[0] + D) {
+      return { layers: [at(prev, t), [g[2], srcIn(g, t), clamp((t - (g[0] - D)) / (2 * D))]], fade: 1 };
     }
-    return [[g[2], srcIn(g, clamp(t, g[0], g[1])), 1]];
+    if (next && Math.abs(g[4] - next[3]) > 0.05 && t > g[1] - D) {
+      return { layers: [at(g, t), [next[2], srcIn(next, t), clamp((t - (g[1] - D)) / (2 * D))]], fade: 1 };
+    }
+    return { layers: [[g[2], srcIn(g, clamp(t, g[0], g[1])), 1]], fade: 1 };
+  }
+
+  // ---- act 3: one tile for every government organisation ---------------------------------------
+  // 26 x 24 = 624 tiles, white like an idle GPU on the big screen. They come in as a slow
+  // diagonal wave; then one turns blue and the camera closes in on it, and its phone takes over.
+  const GRID = { cols: 26, rows: 24, x0: 98, y0: 336, pitch: 34, size: 26, pick: [8, 9] };
+  const GRID_AREA = { x: 0, y: 290, w: W, h: H - 290 };
+  function drawGrid(t) {
+    const G = TL.grid;
+    const op = win(t, G.from, G.from + 0.5, G.out[0], G.out[1]);
+    if (op <= 0) return;
+    const [pc, pr] = GRID.pick;
+    const half = GRID.size / 2;
+    const px = GRID.x0 + pc * GRID.pitch + half;
+    const py = GRID.y0 + pr * GRID.pitch + half;
+    const z = easeInOut(clamp((t - G.zoom[0]) / (G.zoom[1] - G.zoom[0])));
+    const scale = lerp(1, 2.6, z);
+    const tx = lerp(px, 540, z);
+    const ty = lerp(py, 790, z);
+    const blue = easeInOut(clamp((t - G.blue) / 0.6));
+    layer(op, () => {
+      o.beginPath();
+      o.rect(GRID_AREA.x, GRID_AREA.y, GRID_AREA.w, GRID_AREA.h);
+      o.clip();
+      for (let r = 0; r < GRID.rows; r++) {
+        for (let c = 0; c < GRID.cols; c++) {
+          const appear = easeOut(clamp((t - (G.from + 0.2 + (c + r) * 0.03)) / 0.45));
+          if (appear <= 0) continue;
+          const picked = c === pc && r === pr;
+          const cx = tx + (GRID.x0 + c * GRID.pitch + half - px) * scale;
+          const cy = ty + (GRID.y0 + r * GRID.pitch + half - py) * scale;
+          const sz = GRID.size * scale * lerp(0.7, 1, appear);
+          if (cx < -sz || cx > W + sz || cy < GRID_AREA.y - sz || cy > H + sz) continue;
+          o.globalAlpha = appear * (picked ? 1 : lerp(1, 0.4, z));
+          o.beginPath();
+          o.roundRect(cx - sz / 2, cy - sz / 2, sz, sz, 6 * scale);
+          if (picked && blue > 0) {
+            o.save();
+            o.shadowColor = `rgba(54, 116, 225, ${0.45 * blue})`;
+            o.shadowBlur = 24 * scale;
+            o.fillStyle = blue > 0.5 ? '#3674e1' : '#ffffff';
+            o.fill();
+            o.restore();
+            if (blue < 1) {
+              o.fillStyle = `rgba(54, 116, 225, ${blue})`;
+              o.fill();
+            }
+          } else {
+            o.fillStyle = '#ffffff';
+            o.fill();
+            o.strokeStyle = '#cfd7e3';
+            o.lineWidth = 1.5;
+            o.stroke();
+          }
+        }
+      }
+      o.globalAlpha = 1;
+      const g = o.createLinearGradient(0, GRID_AREA.y, 0, GRID_AREA.y + 60);
+      g.addColorStop(0, BG);
+      g.addColorStop(1, BG0);
+      o.fillStyle = g;
+      o.fillRect(0, GRID_AREA.y, W, 60);
+    });
   }
 
   // ---- one frame ---------------------------------------------------------------------------------
@@ -450,17 +530,15 @@
 
     // What is on screen at t.
     const { ACT2_END, PS, PHONE_END } = TL;
-    const boardOp = t >= ACT2_END ? 0 : 1 - clamp((t - (ACT2_END - 0.8)) / 0.8);
-    const g = TL.stillSeg;
-    const stillOp = win(t, g[0], g[0] + 0.7, g[1] - 0.6, g[1]);
+    const bs = t < ACT2_END ? boardSources(t) : { layers: [], fade: 0 };
+    const boardOp = (t >= ACT2_END ? 0 : 1 - clamp((t - (ACT2_END - 0.8)) / 0.8)) * easeInOut(clamp(bs.fade));
     const phoneIn = easeOut(clamp((t - PS) / 0.8));
     const phoneOut = easeIn(clamp((t - (PHONE_END - 0.7)) / 0.7));
     // Opaque at once, then it slides: a see-through phone over the map looks muddled.
     const phoneOp = t < PS || t > PHONE_END ? 0 : Math.min(clamp((t - PS) / 0.22), 1 - phoneOut);
     const endOp = easeOut(clamp((t - (PHONE_END - 0.3)) / 0.8));
 
-    const boardLayers = boardOp > 0 ? boardSources(t).map(([take, s, a]) => [need(take, 'board', s), a]) : [];
-    const stillImg = stillOp > 0 ? need(g[2], 'board', g[3]) : null;
+    const boardLayers = boardOp > 0 ? bs.layers.map(([take, s, a]) => [need(take, 'board', s), a]) : [];
     let phoneImg = null;
     let linkFix = null;
     if (phoneOp > 0) {
@@ -488,9 +566,7 @@
       drawMarks(t, c);
       ctx.restore();
     }
-    if (stillImg) {
-      drawBoard([[got.get(stillImg), 1]], camAt(TL.stillCam, t), HOOK_AREA, stillOp, [LOGOS, BUTTONS], 70, 0);
-    }
+    drawGrid(t);
     if (phoneImg) {
       const dy = (1 - phoneIn) * 170 + phoneOut * 220;
       drawPhone(got.get(phoneImg), linkFix && got.get(linkFix), phoneOp, dy, t);
@@ -507,7 +583,8 @@
     });
     const chip = document.getElementById('chip');
     const [c0, c1] = TL.chip;
-    show(chip, win(t, c0, c0 + 0.4, c1 - 0.35, c1) * boardOp, 0, (1 - easeOut(clamp((t - c0) / 0.45))) * -24);
+    // It stays through the dip between the two takes: it is what changed.
+    show(chip, win(t, c0, c0 + 0.4, c1 - 0.35, c1), 0, (1 - easeOut(clamp((t - c0) / 0.45))) * -24);
     const on = easeInOut(clamp((t - TL.meshAt) / 0.3));
     chip.querySelector('.sw').style.background = on > 0.5 ? '#3674e1' : '#cbd5e1';
     chip.querySelector('.sw i').style.transform = `translateX(${(on * 30).toFixed(2)}px)`;
@@ -546,6 +623,7 @@
       meshAt: r(TL.meshAt),
       impacts: TL.impacts.map(r),
       taps: TL.taps.length,
+      cues: TL.cues,
     };
   }
 

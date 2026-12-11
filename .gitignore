@@ -6,3 +6,7 @@ app.zip
 .DS_Store
 tools/show/out/
 tools/show/chrome-profile*/
+tools/video/raw*/
+tools/video/stills/
+tools/video/*.mp4
+tools/video/chrome-profile*/

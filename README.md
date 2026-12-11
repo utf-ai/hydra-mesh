@@ -157,7 +157,8 @@ npm test
 
 `REQUEST_SECONDS` changes how long a request takes (default 10). The phone limits are in
 `src/throttle.js`; `node tools/compare.mjs` replays rooms of 3 to 10 people against them, and
-`node tools/simulate.mjs` shows each scenario second by second.
+`node tools/simulate.mjs` shows each scenario second by second. `tools/show` walks through the
+demo in a headless Chrome; `tools/video` records a session and renders it into a short video.
 
 ## Hosting
 

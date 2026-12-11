@@ -1,0 +1,11 @@
+{
+  "name": "hydra-video",
+  "private": true,
+  "type": "module",
+  "description": "Records a real Hydra session (a phone and the big screen) and renders it into a short captioned video.",
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "puppeteer-core": "^24.43.1",
+    "socket.io-client": "^4.8.4"
+  }
+}

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hydra: the video</title>
+<style>
+@font-face {
+  font-family: 'Libre Franklin';
+  src: url('/brand/LibreFranklin-var.woff2') format('woff2');
+  font-weight: 100 900;
+}
+html, body { margin: 0; background: #dce3ed; }
+#stage {
+  position: relative;
+  width: 1080px;
+  height: 1350px;
+  overflow: hidden;
+  background: #dce3ed;
+  font-family: 'Libre Franklin', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+canvas { position: absolute; left: 0; top: 0; }
+.label, .cap { position: absolute; left: 64px; visibility: hidden; will-change: opacity, transform; }
+.label {
+  top: 84px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #3674e1;
+}
+.cap {
+  top: 122px;
+  width: 952px;
+  font-size: 62px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #1e3a8a;
+  text-wrap: balance;
+}
+
+/* The mesh switch, as on the big screen. */
+#chip {
+  position: absolute;
+  left: 44px;
+  top: 440px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 16px 14px 28px;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(30, 58, 138, 0.14), 0 2px 6px rgba(30, 58, 138, 0.08);
+  font-size: 28px;
+  font-weight: 600;
+  color: #1e3a8a;
+  visibility: hidden;
+}
+#chip .sw {
+  position: relative;
+  width: 68px;
+  height: 38px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+#chip .sw i {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+}
+
+#legend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1214px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 25px;
+  font-weight: 500;
+  color: #334155;
+  visibility: hidden;
+}
+#legend .sq {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12);
+}
+#legend .sq + .sq { margin-left: -6px; }
+#legend .gap { width: 34px; }
+#legend .low { background: #1fa05a; }
+#legend .medium { background: #f2b100; }
+#legend .high { background: #e5383b; }
+#legend .open { background: #3674e1; }
+
+#end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 80px 40px;
+  visibility: hidden;
+}
+#end .e-label {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #3674e1;
+}
+#end .e-head {
+  margin-top: 28px;
+  font-size: 66px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #1e3a8a;
+  text-wrap: balance;
+}
+#end .e-sub {
+  margin-top: 34px;
+  font-size: 32px;
+  font-weight: 400;
+  color: #475569;
+}
+#end .e-logos {
+  margin-top: 84px;
+  display: flex;
+  align-items: center;
+  gap: 56px;
+}
+#end .e-logos .utf { height: 60px; }
+#end .e-logos .pio { height: 66px; }
+#end .e-url {
+  margin-top: 84px;
+  font-size: 30px;
+  font-weight: 600;
+  color: #3674e1;
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1080" height="1350"></canvas>
+  <div id="labels"></div>
+  <div id="caps"></div>
+  <div id="chip"><span class="tx">Mesh off</span><span class="sw"><i></i></span></div>
+  <div id="legend">
+    <span class="sq low"></span><span class="sq medium"></span><span class="sq high"></span>
+    <span>Own work, by load</span>
+    <span class="gap"></span>
+    <span class="sq open"></span>
+    <span>Work from others</span>
+  </div>
+  <div id="end">
+    <div class="e-label">Hydra</div>
+    <div class="e-head">Every organisation that joins makes the network stronger.</div>
+    <div class="e-sub">A live simulation by UTF and Pionative</div>
+    <div class="e-logos">
+      <img class="utf" src="/brand/utf-logo-donker.svg" alt="UTF">
+      <img class="pio" src="/brand/pionative-logo.png" alt="Pionative">
+    </div>
+    <div class="e-url">github.com/utf-ai/hydra-mesh</div>
+  </div>
+</div>
+<script src="compose.js"></script>
+</body>
+</html>
